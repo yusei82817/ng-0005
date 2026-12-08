@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<title>BLOCK//DROP | GAME</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26344c;--cyan:#59e4e8;--violet:#a78bfa;--muted:#8492aa;--text:#edf4ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#18243b 0%,var(--bg) 58%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:26px 14px 34px}
+button{font:inherit;color:inherit}.app{width:min(100%,920px)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}.brand{font-weight:900;letter-spacing:.14em;font-size:clamp(22px,4vw,32px)}.brand span{color:var(--cyan)}.tag{font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:4px}.status{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--cyan);font-size:11px;letter-spacing:.12em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:start}.game-shell{background:linear-gradient(145deg,#111b2d,#0d1422);border:1px solid #26364f;border-radius:18px;padding:14px;box-shadow:0 22px 70px #0007}.board-wrap{position:relative;width:min(100%,400px);margin:auto}.board{display:grid;grid-template-columns:repeat(20,1fr);grid-template-rows:repeat(40,1fr);aspect-ratio:1/2;background:#080e19;border:1px solid #29364c;border-radius:8px;overflow:hidden;gap:1px;padding:3px}.cell{background:#111b2b;border-radius:2px;min-width:0;min-height:0}.cell.filled{background:var(--c);box-shadow:inset 0 0 0 1px #ffffff35,0 0 8px color-mix(in srgb,var(--c),transparent 48%)}.cell.ghost{background:color-mix(in srgb,var(--c),transparent 78%);border:1px solid color-mix(in srgb,var(--c),white 12%)}.overlay{position:absolute;inset:3px;background:#080e19df;backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:6px;gap:10px}.overlay[hidden]{display:none}.overlay strong{font-size:26px;letter-spacing:.12em}.overlay small{color:var(--muted);font-size:12px}.side{display:grid;gap:12px}.panel{background:#111a2bdb;border:1px solid var(--line);border-radius:14px;padding:13px}.panel-label{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:9px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}.stat small{font-size:9px;letter-spacing:.12em;color:var(--muted)}.preview{height:76px;display:grid;grid-template-columns:repeat(4,18px);grid-template-rows:repeat(4,18px);justify-content:center;align-content:center;gap:2px}.preview span{border-radius:3px}.preview .on{background:var(--c);box-shadow:inset 0 0 0 1px #ffffff38}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid #34445f;background:#19263a;border-radius:9px;padding:10px 8px;font-size:12px;cursor:pointer;transition:.15s}.btn:hover{border-color:var(--cyan);background:#20344a}.btn.primary{background:var(--cyan);color:#07151c;border-color:var(--cyan);font-weight:800}.btn:active{transform:translateY(1px)}.help{font-size:10px;line-height:1.8;color:var(--muted)}kbd{font:inherit;color:#dce8fa;background:#202c40;border:1px solid #3a4b64;border-radius:4px;padding:1px 5px}.mobile-controls{display:none;margin-top:12px;grid-template-columns:repeat(4,1fr);gap:7px}.mobile-controls button{min-height:43px;font-size:17px;touch-action:none}.footer{color:#62718a;text-align:center;font-size:10px;margin-top:18px;letter-spacing:.08em}
+@media(max-width:620px){body{padding:15px 10px 24px}.layout{grid-template-columns:minmax(0,1fr) 112px;gap:9px}.game-shell{padding:7px}.side{gap:8px}.panel{padding:9px}.stats{grid-template-columns:1fr;gap:7px}.stat strong{font-size:18px}.preview{height:65px;grid-template-columns:repeat(4,14px);grid-template-rows:repeat(4,14px)}.actions{grid-template-columns:1fr}.btn{padding:9px 5px;font-size:10px}.help{font-size:9px}.mobile-controls{display:grid}.mobile-controls .wide{grid-column:span 2}}
+@media(max-width:390px){.layout{grid-template-columns:minmax(0,1fr) 100px}.status{font-size:9px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><div class="brand">BLOCK<span>//</span>DROP</div><div class="tag">A LITTLE ARCADE, A LOT OF BLOCKS.</div></div><a class="status" href="index.html" style="text-decoration:none">← TITLE</a><div class="status" id="stateTag">PLAYING</div></header>
+<section class="layout">
+<div>
+<div class="game-shell"><div class="board-wrap"><div class="board" id="board" role="img" aria-label="ゲームボード"></div><div class="overlay" id="overlay"><strong id="overlayTitle">BLOCK//DROP</strong><small id="overlayText">START を押してゲーム開始</small><button class="btn primary" id="startBtn">START GAME</button></div></div></div>
+<div class="mobile-controls" aria-label="ゲーム操作"><button class="btn" data-action="left">←</button><button class="btn" data-action="rotate">↻</button><button class="btn" data-action="right">→</button><button class="btn" data-action="down">↓</button><button class="btn wide" data-action="hold">HOLD</button><button class="btn wide" data-action="drop">HARD DROP</button></div>
+</div>
+<aside class="side">
+<div class="panel"><div class="panel-label">SESSION DATA</div><div class="stats"><div class="stat"><strong id="score">0</strong><small>SCORE</small></div><div class="stat"><strong id="best">0</strong><small>BEST</small></div><div class="stat"><strong id="lines">0</strong><small>LINES</small></div><div class="stat"><strong id="level">1</strong><small>LEVEL</small></div></div></div>
+<div class="panel"><div class="panel-label">NEXT BLOCK</div><div class="preview" id="next"></div></div>
+<div class="panel"><div class="panel-label">HOLD</div><div class="preview" id="hold"></div></div>
+<div class="panel actions"><button class="btn primary" id="pauseBtn">PAUSE</button><button class="btn" id="restartBtn">RESTART</button></div>
+<div class="panel help"><div class="panel-label">CONTROLS</div><kbd>←</kbd> <kbd>→</kbd> Move<br><kbd>↑</kbd> Rotate<br><kbd>↓</kbd> Soft drop<br><kbd>Space</kbd> Hard drop<br><kbd>C</kbd> Hold<br><kbd>P</kbd> Pause</div>
+</aside>
+</section>
+<div class="footer">BUILT FOR THE NEXT HIGH SCORE · NO INSTALL REQUIRED</div>
+</main>
+<script>
+(()=>{
+const W=20,H=40, COLORS={I:"#55dbe8",O:"#f5d76e",T:"#b28cff",S:"#7ee2a8",Z:"#ff7d91",J:"#75a7ff",L:"#ffad70"};
+const SHAPES={
+ I:[[0,0],[1,0],[2,0],[3,0]], O:[[1,0],[2,0],[1,1],[2,1]],
+ T:[[1,0],[0,1],[1,1],[2,1]], S:[[1,0],[2,0],[0,1],[1,1]],
+ Z:[[0,0],[1,0],[1,1],[2,1]], J:[[0,0],[0,1],[1,1],[2,1]], L:[[2,0],[0,1],[1,1],[2,1]]
+};
+const boardEl=document.querySelector("#board"),overlay=document.querySelector("#overlay"),tag=document.querySelector("#stateTag");
+const scoreEl=document.querySelector("#score"),bestEl=document.querySelector("#best"),linesEl=document.querySelector("#lines"),levelEl=document.querySelector("#level"),nextEl=document.querySelector("#next"),holdEl=document.querySelector("#hold");
+let board,queue,current,held,canHold,score,lines,level,best=Number(localStorage.getItem("blockdrop-best")||0),running=false,paused=false,ended=false,last=0,dropTimer=0,raf=0;
+bestEl.textContent=best;
+function piece(type){return {type, cells:SHAPES[type].map(([x,y])=>[x,y]),x:8,y:-1};}
+function refill(){const bag=Object.keys(SHAPES);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}queue.push(...bag);}
+function take(){if(queue.length<7)refill();return piece(queue.shift());}
+function rotate(cells){return cells.map(([x,y])=>[2-y,x]);}
+function valid(p,dx=0,dy=0,cells=p.cells){return cells.every(([x,y])=>{const nx=p.x+x+dx,ny=p.y+y+dy;return nx>=0&&nx<W&&ny<H&&(ny<0||!board[ny][nx]);});}
+function spawn(){current=take();canHold=true;if(!valid(current)){finish();}}
+function lock(){for(const [x,y] of current.cells){const px=current.x+x,py=current.y+y;if(py<0){finish();return;}board[py][px]=current.type;}
+let cleared=0;for(let y=H-1;y>=0;y--){if(board[y].every(Boolean)){board.splice(y,1);board.unshift(Array(W).fill(null));cleared++;y++;}}
+if(cleared){const points=[0,100,300,500,800][cleared]||800;score+=points*level;lines+=cleared;level=Math.floor(lines/10)+1;}
+if(score>best){best=score;localStorage.setItem("blockdrop-best",String(best));}
+spawn();syncStats();}
+function finish(){running=false;paused=false;ended=true;tag.textContent="GAME OVER";showOverlay("GAME OVER","スコア "+score+" · もう一度挑戦しよう");}
+function showOverlay(title,msg){document.querySelector("#overlayTitle").textContent=title;document.querySelector("#overlayText").textContent=msg;overlay.hidden=false;}
+function start(){board=Array.from({length:H},()=>Array(W).fill(null));queue=[];refill();current=null;held=null;canHold=true;score=0;lines=0;level=1;dropTimer=0;ended=false;paused=false;running=true;spawn();overlay.hidden=true;tag.textContent="PLAYING";syncStats();draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function syncStats(){scoreEl.textContent=score;bestEl.textContent=best;linesEl.textContent=lines;levelEl.textContent=level;drawPreview(nextEl,queue[0]);drawPreview(holdEl,held);}
+function drawPreview(el,p){el.innerHTML="";const cells=p?(p.cells||SHAPES[p]).map(([x,y])=>[x,y]):[];const minX=cells.length?Math.min(...cells.map(c=>c[0])):0,minY=cells.length?Math.min(...cells.map(c=>c[1])):0;for(let y=0;y<4;y++)for(let x=0;x<4;x++){const s=document.createElement("span");const hit=cells.some(([cx,cy])=>cx-minX===x&&cy-minY===y);if(hit){s.className="on";s.style.setProperty("--c",COLORS[p.type||p]);}el.append(s);}}
+function draw(){if(!board)return;const cells=Array.from({length:W*H},()=>{const d=document.createElement("div");d.className="cell";return d;});const ghost={...current};while(valid(ghost,0,1))ghost.y++;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const el=cells[y*W+x],v=board[y][x];if(v){el.classList.add("filled");el.style.setProperty("--c",COLORS[v]);}}
+for(const [x,y] of ghost.cells){const px=ghost.x+x,py=ghost.y+y;if(py>=0&&py<H&&!board[py][px])cells[py*W+px].classList.add("ghost"),cells[py*W+px].style.setProperty("--c",COLORS[ghost.type]);}
+for(const [x,y] of current.cells){const px=current.x+x,py=current.y+y;if(py>=0&&py<H){cells[py*W+px].classList.add("filled");cells[py*W+px].style.setProperty("--c",COLORS[current.type]);}}
+boardEl.replaceChildren(...cells);}
+function step(){if(valid(current,0,1))current.y++;else lock();dropTimer=0;}
+function loop(now){if(!running||paused)return;const dt=Math.min(now-last,100);last=now;dropTimer+=dt;const interval=Math.max(90,800-(level-1)*65);if(dropTimer>=interval)step();draw();syncStats();raf=requestAnimationFrame(loop);}
+function move(dx,dy=0){if(!running||paused)return;if(valid(current,dx,dy)){current.x+=dx;if(dy)score++;draw();syncStats();}else if(dy)lock();}
+function turn(){if(!running||paused)return;const rotated=rotate(current.cells);for(const kick of [0,-1,1,-2,2])if(valid(current,kick,0,rotated)){current.x+=kick;current.cells=rotated;draw();return;}}
+function hardDrop(){if(!running||paused)return;let n=0;while(valid(current,0,1)){current.y++;n++;}score+=n*2;lock();draw();syncStats();}
+function hold(){if(!running||paused||!canHold)return;const t=current.type;if(held){current=piece(held);current.x=8;current.y=-1;}else spawn();held=t;canHold=false;draw();syncStats();}
+function pause(){if(!running)return;paused=!paused;tag.textContent=paused?"PAUSED":"PLAYING";if(paused){cancelAnimationFrame(raf);showOverlay("PAUSED","P または RESUME で再開");document.querySelector("#startBtn").textContent="RESUME";}else{overlay.hidden=true;document.querySelector("#startBtn").textContent="START GAME";last=performance.now();raf=requestAnimationFrame(loop);}}
+function act(a){if(a==="left")move(-1);if(a==="right")move(1);if(a==="down")move(0,1);if(a==="rotate")turn();if(a==="drop")hardDrop();if(a==="hold")hold();}
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowleft","arrowright","arrowdown","arrowup"," "].includes(k))e.preventDefault();if(k==="arrowleft"||k==="a")act("left");else if(k==="arrowright"||k==="d")act("right");else if(k==="arrowdown"||k==="s")act("down");else if(k==="arrowup"||k==="w")turn();else if(k===" ")hardDrop();else if(k==="c"||k==="shift")hold();else if(k==="p"||k==="escape")pause();});
+document.querySelectorAll("[data-action]").forEach(b=>{const a=b.dataset.action;b.addEventListener("click",()=>act(a));});
+document.querySelector("#startBtn").addEventListener("click",()=>{if(paused){paused=false;running=true;overlay.hidden=true;tag.textContent="PLAYING";last=performance.now();raf=requestAnimationFrame(loop);}else start();});
+document.querySelector("#pauseBtn").addEventListener("click",pause);document.querySelector("#restartBtn").addEventListener("click",start);
+start();
+})();
+</script>
+</body></html>
