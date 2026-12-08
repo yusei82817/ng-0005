@@ -66,7 +66,7 @@ for(const [x,y] of current.cells){const px=current.x+x,py=current.y+y;if(py>=0&&
 boardEl.replaceChildren(...cells);}
 function step(){if(valid(current,0,1))current.y++;else lock();dropTimer=0;}
 function loop(now){if(!running||paused)return;const dt=Math.min(now-last,100);last=now;dropTimer+=dt;const interval=Math.max(90,800-(level-1)*65);if(dropTimer>=interval)step();draw();syncStats();raf=requestAnimationFrame(loop);}
-function move(dx,dy=0){if(!running||paused)return;if(valid(current,dx,dy)){current.x+=dx;if(dy)score++;draw();syncStats();}else if(dy)lock();}
+function move(dx,dy=0){if(!running||paused)return;if(valid(current,dx,dy)){current.x+=dx;current.y+=dy;if(dy)score++;draw();syncStats();}else if(dy)lock();}
 function turn(){if(!running||paused)return;const rotated=rotate(current.cells);for(const kick of [0,-1,1,-2,2])if(valid(current,kick,0,rotated)){current.x+=kick;current.cells=rotated;draw();return;}}
 function hardDrop(){if(!running||paused)return;let n=0;while(valid(current,0,1)){current.y++;n++;}score+=n*2;lock();draw();syncStats();}
 function hold(){if(!running||paused||!canHold)return;const t=current.type;if(held){current=piece(held);current.x=8;current.y=-1;}else spawn();held=t;canHold=false;draw();syncStats();}
