@@ -44,6 +44,7 @@ footer{position:absolute;bottom:20px;color:#566780;font-size:9px;letter-spacing:
 </style>
 </head>
 <body>
+<canvas id="bgGame" aria-hidden="true"></canvas>
 <main>
 <div class="top"><div class="mini">AN ORIGINAL BLOCK PUZZLE</div><div class="version">BETA / 20 × 40</div></div>
 <section class="hero">
@@ -87,5 +88,6 @@ function frame(now){let dt=Math.min(now-last,100);last=now;acc+=dt;moveClock+=dt
 if(acc>420){tick();acc=0;}draw(now);requestAnimationFrame(frame);}
 board=Array.from({length:H},()=>Array(W).fill(""));resize();spawn();addEventListener("resize",resize);requestAnimationFrame(frame);
 })();
-</script>\n</body>
+</script>
+</body>
 </html>
