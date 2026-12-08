@@ -61,5 +61,31 @@ footer{position:absolute;bottom:20px;color:#566780;font-size:9px;letter-spacing:
 </section>
 <footer>BLOCK//DROP　·　BUILT TO KEEP YOU PLAYING</footer>
 </main>
-</body>
+
+<script>
+(()=>{
+const canvas=document.querySelector("#bgGame"),ctx=canvas.getContext("2d");
+const W=20,H=40,C={I:"#55dbe8",O:"#f5d76e",T:"#b28cff",S:"#7ee2a8",Z:"#ff7d91",J:"#75a7ff",L:"#ffad70"};
+const SH={I:[[0,0],[1,0],[2,0],[3,0]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[1,0],[0,1],[1,1],[2,1]],S:[[1,0],[2,0],[0,1],[1,1]],Z:[[0,0],[1,0],[1,1],[2,1]],J:[[0,0],[0,1],[1,1],[2,1]],L:[[2,0],[0,1],[1,1],[2,1]]};
+let board,bag=[],active,plan=null,last=0,acc=0,cell=10,ox=0,oy=0,moveClock=0;
+function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);cell=Math.max(7,Math.min(innerHeight/46,innerWidth*.022,15));ox=innerWidth*.69-W*cell/2;oy=(innerHeight-H*cell)/2;}
+function shuffled(){bag=Object.keys(SH);for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+function spawn(){if(!bag.length)shuffled();let t=bag.pop();active={t,c:SH[t].map(p=>p.slice()),x:8,y:-1};plan=chooseMove(active,board);moveClock=0;}
+function valid(p,dx=0,dy=0){return p.c.every(([x,y])=>{let X=p.x+x+dx,Y=p.y+y+dy;return X>=0&&X<W&&Y<H&&(Y<0||!board[Y][X]);});}
+function rotate(c){return c.map(([x,y])=>[2-y,x]);}
+function evaluate(b,cleared){let heights=[],holes=0,aggregate=0,bump=0;for(let x=0;x<W;x++){let h=0,seen=false;for(let y=0;y<H;y++){if(b[y][x]){if(!seen){h=H-y;seen=true;}}else if(seen)holes++;}heights.push(h);aggregate+=h;}for(let x=0;x<W-1;x++)bump+=Math.abs(heights[x]-heights[x+1]);let wells=0;for(let x=0;x<W;x++){let left=x===0?H:heights[x-1],right=x===W-1?H:heights[x+1];wells+=Math.max(0,Math.min(left,right)-heights[x]);}return -0.52*aggregate-7.8*holes-0.34*bump+1.25*cleared*cleared-0.12*wells;}
+function chooseMove(p,b){let best=null,bestScore=-Infinity;for(let r=0;r<4;r++){let cells=p.c.map(v=>v.slice());for(let k=0;k<r;k++)cells=rotate(cells);let minX=Math.min(...cells.map(v=>v[0])),maxX=Math.max(...cells.map(v=>v[0]));for(let x=-minX;x<W-maxX;x++){let q={...p,c:cells,x,y:-1};if(!validOn(b,q))continue;while(validOn(b,q,0,1))q.y++;let test=b.map(row=>row.slice());let topout=false;for(let [cx,cy] of cells){let yy=q.y+cy,xx=q.x+cx;if(yy<0){topout=true;break;}test[yy][xx]=p.t;}if(topout)continue;let n=0;for(let y=H-1;y>=0;y--)if(test[y].every(Boolean)){test.splice(y,1);test.unshift(Array(W).fill(""));n++;y++;}let score=evaluate(test,n);if(score>bestScore){bestScore=score;best={r,x};}}}return best||{r:0,x:8};}
+function validOn(b,p,dx=0,dy=0){return p.c.every(([x,y])=>{let X=p.x+x+dx,Y=p.y+y+dy;return X>=0&&X<W&&Y<H&&(Y<0||!b[Y][X]);});}
+function lock(){for(let [x,y] of active.c){let X=active.x+x,Y=active.y+y;if(Y>=0&&Y<H)board[Y][X]=active.t;}for(let y=H-1;y>=0;y--)if(board[y].every(Boolean)){board.splice(y,1);board.unshift(Array(W).fill(""));y++;}spawn();}
+function tick(){if(valid(active,0,1))active.y++;else lock();}
+function block(x,y,color,ghost=false){let px=ox+x*cell,py=oy+y*cell;ctx.fillStyle=ghost?color+"32":color;ctx.fillRect(px+1,py+1,cell-2,cell-2);if(!ghost){ctx.strokeStyle="#ffffff55";ctx.lineWidth=.7;ctx.strokeRect(px+1.5,py+1.5,cell-3,cell-3);}}
+function draw(now){ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle="#07101d55";ctx.fillRect(ox-5,oy-5,W*cell+10,H*cell+10);ctx.strokeStyle="#80a9ce20";ctx.lineWidth=.6;for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(ox+x*cell,oy);ctx.lineTo(ox+x*cell,oy+H*cell);ctx.stroke();}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(ox,oy+y*cell);ctx.lineTo(ox+W*cell,oy+y*cell);ctx.stroke();}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(board[y][x])block(x,y,C[board[y][x]]);
+let ghost={...active};while(valid(ghost,0,1))ghost.y++;ghost.c.forEach(([x,y])=>{if(ghost.y+y>=0)block(ghost.x+x,ghost.y+y,C[active.t],true);});active.c.forEach(([x,y])=>{if(active.y+y>=0)block(active.x+x,active.y+y,C[active.t]);});
+ctx.fillStyle="#8da5c8a0";ctx.font="10px system-ui";ctx.fillText("AUTOPILOT // AI PLAYER",ox,Math.max(18,oy-13));}
+function frame(now){let dt=Math.min(now-last,100);last=now;acc+=dt;moveClock+=dt;if(plan&&moveClock>65){if(active.c.some(([x,y])=>x===undefined)){}let rotated=active.c;while(active._rot!==plan.r){rotated=rotate(rotated);active.c=rotated;active._rot=(active._rot||0)+1;if(active._rot>=4)active._rot=0;break;}if(active.x<plan.x&&valid(active,1,0))active.x++;else if(active.x>plan.x&&valid(active,-1,0))active.x--;if(active.x===plan.x&&active._rot===plan.r){plan=null;}moveClock=0;}
+if(acc>420){tick();acc=0;}draw(now);requestAnimationFrame(frame);}
+board=Array.from({length:H},()=>Array(W).fill(""));resize();spawn();addEventListener("resize",resize);requestAnimationFrame(frame);
+})();
+</script>\n</body>
 </html>
