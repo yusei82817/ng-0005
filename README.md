@@ -2,6 +2,11 @@
 
 ブラウザで遊べる、落ちものブロックパズルです。HTML / CSS / JavaScript のみで動作し、ビルドツールや外部ライブラリは必要ありません。
 
+## ファイル構成
+
+- `index.html`：タイトル画面
+- `game.html`：ゲーム本体
+
 ## 起動方法
 
 - GitHub Pages を有効にして公開する場合は、Settings → Pages → Deploy from a branch → `main` / `/(root)` を選択します。
